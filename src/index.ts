@@ -69,8 +69,6 @@ async function runServer() {
         await server.connect(transport);
         console.error("ECharts MCP Server running on stdio");
     } else if (transportType === "http" || transportType === "streamablehttp") {
-        const server = createMcpServer();
-        const transport = new StreamableHTTPServerTransport();
 
         const httpServer = createServer(async (req, res) => {
             // Basic CORS
@@ -85,7 +83,9 @@ async function runServer() {
             }
 
             try {
-                console.log(`[HTTP] ${req.method} ${req.url}`);
+                const server = createMcpServer();
+                const transport = new StreamableHTTPServerTransport();
+                await server.connect(transport);
                 await transport.handleRequest(req, res);
             } catch (error) {
                 console.error("Error handling request:", error);
@@ -96,8 +96,6 @@ async function runServer() {
                 }
             }
         });
-
-        await server.connect(transport);
 
         httpServer.listen(port, () => {
             console.log(`ECharts MCP Server (Streamable HTTP) running on http://localhost:${port}`);
